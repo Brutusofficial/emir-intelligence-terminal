@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emir Intelligence Terminal</title>
+<meta name="description" content="A private, local-first research terminal for BIST equities, US AI stocks, commodities and macro, by Furkan Emircan Öztuna.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* VOICE: a calm product page for a research tool: what it is, how it is built, where it is going.
+   IDEA: the terminal's own world: dark green-black panels, one lime accent, screens shown as they are.
+   PICTURE: the real overview screen large in the first view; a strip of real screens further down.
+   COLOUR and TYPE: the app's palette: near-black green, soft grey text, lime #c8f169 for live, amber for planned; Geist + Geist Mono for figures.
+   LAYOUT: centred column, three research areas, principles, screens, build facts, a roadmap strip. */
+:root{color-scheme:dark;--bg:#0c100d;--card:#121813;--line:#222b24;--ink:#eef2ea;--ink2:#9aa59b;--lime:#c8f169;--amber:#e8b85a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Geist",-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;background-image:radial-gradient(55% 35% at 50% 0%,rgba(200,241,105,.08),transparent 70%)}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.08;text-wrap:balance;font-weight:700}
+a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.js .reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}
+nav{position:sticky;top:0;z-index:10;background:rgba(12,16,13,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px);height:54px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink)}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--lime);color:#0c100d;display:grid;place-items:center;font-style:normal;font-size:15px}
+.logo span{font-weight:400;color:var(--ink2);font-size:14px}
+nav .links{margin-left:auto;display:flex;gap:20px;font-size:14px;overflow-x:auto}
+nav .links a{color:var(--ink2);white-space:nowrap;min-height:44px;display:flex;align-items:center}
+nav .links a:hover{color:var(--ink);text-decoration:none}
+@media(max-width:560px){nav .links a.hide{display:none}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,16px)}
+.hero{padding:clamp(56px,9vw,110px) 0 0;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink2)}
+.pill b{width:7px;height:7px;border-radius:50%;background:var(--lime);display:block}
+.hero h1{font-size:clamp(38px,6.4vw,74px);max-width:16ch;margin:22px auto 0}
+.hero p{color:var(--ink2);font-size:clamp(18px,2vw,21px);max-width:46ch;margin:22px auto 0}
+.shot{margin:clamp(40px,6vw,64px) auto 0;max-width:1000px;border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.02)}
+.shot img{display:block;width:100%;height:auto}
+.cap{font-size:13px;color:var(--ink2);margin-top:12px;text-align:center}
+section{padding-top:clamp(80px,11vw,140px)}
+.kick{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;color:var(--lime);margin-bottom:12px}
+section h2{font-size:clamp(30px,4.4vw,50px);max-width:20ch}
+.lede{color:var(--ink2);font-size:clamp(17px,1.9vw,20px);max-width:62ch;margin:18px 0 0}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:860px){.areas{grid-template-columns:minmax(0,1fr)}}
+.area{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
+.area .tag{font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;color:var(--ink2)}
+.area h3{font-size:24px;margin-top:10px}
+.area p{color:var(--ink2);margin:10px 0 0;font-size:16px}
+.area ul{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.area li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink)}
+.area.main{border-color:rgba(200,241,105,.4);background:linear-gradient(180deg,rgba(200,241,105,.06),var(--card) 60%)}
+.prin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:40px}
+@media(max-width:700px){.prin{grid-template-columns:minmax(0,1fr)}}
+.prin div{background:var(--bg);padding:28px}
+.prin h3{font-size:21px}
+.prin p{color:var(--ink2);margin:8px 0 0;font-size:16px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+@media(max-width:760px){.gal{grid-template-columns:minmax(0,1fr)}}
+.gal figure{margin:0}
+.gal .frame{border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.gal img{display:block;width:100%;height:auto}
+.gal figcaption{font-size:15px;color:var(--ink2);margin-top:10px}
+.gal figcaption b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}
+@media(max-width:860px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.fact .n{font-family:"Geist Mono",ui-monospace,monospace;font-size:clamp(30px,4vw,42px);font-weight:600;letter-spacing:-.04em;color:var(--lime)}
+.fact p{margin:6px 0 0;color:var(--ink2);font-size:15px;line-height:1.45}
+.stack{margin-top:22px;color:var(--ink2);font-size:15px}
+.stack span{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 9px;margin:4px 4px 0 0;font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;color:var(--ink)}
+.road{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:0}
+.road li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line);align-items:baseline}
+.road li:last-child{border-bottom:1px solid var(--line)}
+.st{font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;border-radius:999px;padding:3px 10px;justify-self:start;white-space:nowrap}
+.st.live{background:rgba(200,241,105,.12);color:var(--lime)}
+.st.now{background:rgba(232,184,90,.14);color:var(--amber)}
+.st.next{border:1px solid var(--line);color:var(--ink2)}
+.road h3{font-size:19px;letter-spacing:-.015em}
+.road p{margin:4px 0 0;color:var(--ink2);font-size:15px}
+@media(max-width:520px){.road li{grid-template-columns:minmax(0,1fr);gap:8px}}
+footer{padding:clamp(90px,12vw,140px) 0 64px;text-align:center}
+footer h2{font-size:clamp(28px,4vw,44px);margin:0 auto}
+footer p{color:var(--ink2);margin:14px auto 26px;max-width:52ch}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--lime);color:#0c100d;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{text-decoration:none;opacity:.9}
+.mail{margin-top:20px;color:var(--ink2);font-size:15px}
+</style>
+</head>
+<body>
+
+<nav><div class="in"><a class="logo" href="#"><i>E</i>emir <span>/ intelligence</span></a><div class="links"><a class="hide" href="#scope">Scope</a><a class="hide" href="#screens">Screens</a><a href="#build">How it's built</a><a href="#roadmap">Roadmap</a></div></div></nav>
+
+<div class="wrap">
+<header class="hero">
+  <div class="pill reveal"><b></b>Personal project · in development</div>
+  <h1 class="reveal">A research terminal for BIST, US AI stocks, commodities and macro.</h1>
+  <p class="reveal">Built so that every financial figure can be traced back to where it came from. Private, local-first, designed and run by one person.</p>
+  <div class="shot reveal"><img src="img/overview.jpg" alt="Emir Intelligence Terminal overview screen with research universe, revenue chart and AI infrastructure lens" width="800" height="500"></div>
+  <div class="cap">The overview screen. Figures outside the SEC EDGAR mode are sample data.</div>
+</header>
+
+<section id="scope">
+  <div class="kick reveal">01 · Scope</div>
+  <h2 class="reveal">Three research areas, one interface.</h2>
+  <p class="lede reveal">Each area answers a different question an investor in Türkiye asks: how is a BIST company really doing, where are the constraints in the AI build-out, and how do commodities and macro move company fundamentals.</p>
+  <div class="areas">
+    <div class="area main reveal"><div class="tag">Primary</div><h3>BIST Intelligence</h3><p>Fundamental research on all Borsa İstanbul listed equities, with BIST 30, 100 and 500 as filters.</p><ul><li>Financial statements</li><li>Valuation</li><li>Sector models</li><li>KAP disclosures</li><li>TRY, real TRY and USD returns</li><li>Screening</li></ul></div>
+    <div class="area reveal"><div class="tag">Thematic</div><h3>US AI Intelligence</h3><p>Research across the AI value chain, from chips to power, with industry bottlenecks linked to evidence.</p><ul><li>Compute</li><li>Memory</li><li>Networking</li><li>Data centers</li><li>Power</li><li>AI software</li></ul></div>
+    <div class="area reveal"><div class="tag">Cross-market</div><h3>Commodities &amp; Macro</h3><p>How changes in commodities and macro data flow into the fundamentals of BIST and US companies.</p><ul><li>Gold &amp; silver</li><li>Copper</li><li>Oil &amp; gas</li><li>USD/TRY</li><li>Rates</li><li>Inflation</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="kick reveal">02 · Principles</div>
+  <h2 class="reveal">Rules the product follows.</h2>
+  <div class="prin reveal">
+    <div><h3>Traceable by design</h3><p>Every reported value carries its source, period and unit, and links to the filing it came from.</p></div>
+    <div><h3>AI explains, it never invents numbers</h3><p>AI may summarise and explain evidence, but it does not produce financial figures.</p></div>
+    <div><h3>Sample data is always labelled</h3><p>Anything illustrative says so on screen, so it can never be mistaken for reported data.</p></div>
+    <div><h3>The right model for each sector</h3><p>Banks, insurers, holdings and industrial companies are analysed with models that fit them.</p></div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="kick reveal">03 · Screens</div>
+  <h2 class="reveal">What it looks like today.</h2>
+  <div class="gal">
+    <figure class="reveal"><div class="frame"><img src="img/sec_mode.jpg" alt="AMD financials page with the Real SEC EDGAR data source selected" loading="lazy" width="800" height="500"></div><figcaption><b>Reported data mode.</b> AMD’s statements come straight from its 10-K and 10-Q filings through the local backend.</figcaption></figure>
+    <figure class="reveal"><div class="frame"><img src="img/sec_table.jpg" alt="Quarterly income statement table with reported values from SEC EDGAR" loading="lazy" width="800" height="500"></div><figcaption><b>Every value checked.</b> 24 of 24 reference values matched the filings in verification.</figcaption></figure>
+    <figure class="reveal"><div class="frame"><img src="img/company.jpg" alt="AMD company page with key metric cards" loading="lazy" width="800" height="506"></div><figcaption><b>Company pages.</b> Key metrics with their source and date, explained in context.</figcaption></figure>
+    <figure class="reveal"><div class="frame"><img src="img/infra.jpg" alt="AI infrastructure map from power to memory to testing" loading="lazy" width="800" height="500"></div><figcaption><b>AI infrastructure map.</b> Follow the physical layers and where constraints can appear.</figcaption></figure>
+  </div>
+</section>
+
+<section id="build">
+  <div class="kick reveal">04 · How it's built</div>
+  <h2 class="reveal">Written down first, then built in phases.</h2>
+  <p class="lede reveal">I write the product vision and requirements, split the work into phases and accept a phase only after it passes verification. AI coding agents do much of the typing; the specifications, reviews and decisions are mine.</p>
+  <div class="facts">
+    <div class="fact reveal"><div class="n">110</div><p>automated tests across frontend and backend</p></div>
+    <div class="fact reveal"><div class="n">48</div><p>dated decisions in the project’s decision log</p></div>
+    <div class="fact reveal"><div class="n">24/24</div><p>reference values verified against SEC filings</p></div>
+    <div class="fact reveal"><div class="n">1</div><p>feasibility study of BIST data providers</p></div>
+  </div>
+  <div class="stack reveal">Stack: <span>Next.js</span><span>React</span><span>TypeScript</span><span>Tailwind CSS</span><span>Recharts</span><span>Python</span><span>FastAPI</span><span>SQLite</span><span>SEC EDGAR API</span></div>
+</section>
+
+<section id="roadmap">
+  <div class="kick reveal">05 · Roadmap</div>
+  <h2 class="reveal">Where it is, and where it is going.</h2>
+  <ol class="road">
+    <li class="reveal"><span class="st live">Live</span><div><h3>Research interface and metric catalogue</h3><p>Overview, company pages, explorer, infrastructure map and methodology.</p></div></li>
+    <li class="reveal"><span class="st live">Live</span><div><h3>Local backend with reported US data</h3><p>FastAPI and SQLite pipeline pulling statements from SEC EDGAR, starting with AMD.</p></div></li>
+    <li class="reveal"><span class="st live">Done</span><div><h3>BIST data provider feasibility</h3><p>Providers compared side by side, and a provider-independent data model designed.</p></div></li>
+    <li class="reveal"><span class="st now">In progress</span><div><h3>First BIST financial statements</h3><p>A proof of concept on one BIST company, validated line by line before it expands.</p></div></li>
+    <li class="reveal"><span class="st next">Planned</span><div><h3>BIST Intelligence</h3><p>The full listed universe, valuation, sector models, KAP disclosures and screening.</p></div></li>
+    <li class="reveal"><span class="st next">Planned</span><div><h3>US AI Intelligence and Commodities &amp; Macro</h3><p>A documented AI universe, evidence-linked bottlenecks, and commodity and macro links to fundamentals.</p></div></li>
+  </ol>
+</section>
+
+<footer>
+  <h2 class="reveal">Furkan Emircan Öztuna</h2>
+  <p class="reveal">MSc Data Science (FinTech), University of Greenwich · Industrial Engineer · İstanbul. The code is private; I am happy to demo the terminal in an interview.</p>
+  <div class="btns reveal">
+    <a class="btn" href="https://www.linkedin.com/in/emircanoztuna/">LinkedIn</a>
+    <a class="btn ghost" href="https://brutusofficial.github.io/midas-user-research/">Midas case study</a>
+    <a class="btn ghost" href="https://github.com/Brutusofficial">GitHub</a>
+  </div>
+  <div class="mail reveal">emircanoztuna@gmail.com</div>
+</footer>
+</div>
+
+<script>
+{
+const els = document.querySelectorAll('.reveal');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+  els.forEach(e => e.classList.add('in'));
+} else {
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, {threshold: 0.1});
+  els.forEach(e => io.observe(e));
+  addEventListener('scroll', () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 40) els.forEach(e => e.classList.add('in')); }, {passive: true});
+}
+}
+</script>
+</body>
+</html>
